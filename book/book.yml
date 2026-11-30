@@ -31,4 +31,10 @@ chapters:
   - file: ch05.md
     draft: false
     question: 多对多的关系怎么表示、怎么存
+  - file: ch06.md
+    draft: false
+    question: 同一个集合，要做的操作不同，该怎么存
+  - file: ch07.md
+    draft: false
+    question: 反复取最小、合并分组，怎么存才快
   # draft: true 的章完全隐藏（不生成页面、不进目录和首页），但仍参与字体字符校验

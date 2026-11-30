@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 // 节内分页与练习题：用 2.1（四页：概念 / 例题 / 练习1 / 练习2；问题在章首引言里）
 const PAGE = 'ch02/2-1'
@@ -453,4 +453,94 @@ test('5.5：七页，一步一图排出 2 0 4 1 3 5；例题有代码；有环�
   await expect(page.locator(pages).nth(4).locator('.figure-pair .graph-figure .node.dim')).toHaveCount(4)
   await expect(page.locator(pages).nth(5).locator('.quiz-badge')).toHaveText('填空')
   await expect(page.locator(pages).nth(6).locator('.quiz-badge')).toHaveText('单选')
+})
+
+// 第6、7章：每节的页数和页标题，几张关键图里的数，练习题型
+async function titlesAre(page: Page, list: string[]) {
+  await expect(page.locator(pages)).toHaveCount(list.length)
+  for (const [i, text] of list.entries()) await expect(page.locator(pages).nth(i).locator('h3.para-title')).toContainText(text)
+}
+async function badgesAre(page: Page, kinds: [number, string][]) {
+  for (const [i, kind] of kinds) await expect(page.locator(pages).nth(i).locator('.quiz-badge')).toHaveText(kind)
+}
+
+test('6.1：五页，集合和字典的操作、例题、两道练习', async ({ page }) => {
+  await page.goto('ch06/6-1')
+  await titlesAre(page, ['集合的操作', '字典', '例题', '练习1', '练习2'])
+  await badgesAre(page, [[3, '填空'], [4, '填空']])
+})
+
+test('6.2：八页，插入30后有序表是 3 8 17 25 30 41 56 70', async ({ page }) => {
+  await page.goto('ch06/6-2')
+  await titlesAre(page, ['顺序查找', '插入和删除', '排好序以后', '二分查找的过程', '二分查找要比几次', '有序表的插入和删除', '练习1', '练习2'])
+  await expect(page.locator(pages).nth(5).locator('.array-figure').last().locator('.val')).toHaveText(['3', '8', '17', '25', '30', '41', '56', '70'])
+  await badgesAre(page, [[6, '填空'], [7, '填空']])
+})
+
+test('6.3：十二页，拉链法 6 个结点；线性探测 15 放到第 9 格；删除做记号', async ({ page }) => {
+  await page.goto('ch06/6-3')
+  await titlesAre(page, ['算出元素在哪一格', '散列函数', '冲突', '拉链法', '拉链法的代码', '开放定址法', '其他探测方法', '开放定址法的删除', '开放定址法的代码', '散列表要比几次', '练习1', '练习2'])
+  await expect(page.locator(pages).nth(3).locator('.adjlist-figure .enode')).toHaveCount(6)
+  await expect(page.locator(pages).nth(5).locator('.array-figure').last().locator('.val')).toHaveText(['', '41', '', '3', '', '25', '35', '17', '8', '15'])
+  await expect(page.locator(pages).nth(7).locator('.array-figure').last().locator('.val').nth(6)).toHaveText('删')
+  await badgesAre(page, [[10, '填空'], [11, '填空']])
+})
+
+test('6.4：七页，排名翻转页两张表各三行', async ({ page }) => {
+  await page.goto('ch06/6-4')
+  await titlesAre(page, ['和顺序有关的操作', '在有序表上做', 'Range的代码', '在散列表上做', '排名翻转', '练习1', '练习2'])
+  const tables = page.locator(pages).nth(4).locator('table')
+  await expect(tables).toHaveCount(2)
+  for (const i of [0, 1]) await expect(tables.nth(i).locator('tbody tr')).toHaveCount(3)
+  await badgesAre(page, [[5, '填空'], [6, '填空']])
+})
+
+test('6.5：十一页，判定树上找 30 走过 25、56、41；Range 不看 3 和 70', async ({ page }) => {
+  await page.goto('ch06/6-5')
+  await titlesAre(page, ['二分查找的判定树', '二叉搜索树', '查找', '插入', '删除', '删除的代码', '最小和按顺序列出', 'Range', '二叉搜索树的得失', '练习1', '练习2'])
+  await expect(page.locator(pages).nth(0).locator('.tree-figure').last().locator('.node.on .name')).toHaveText(['25', '56', '41'])
+  const range = page.locator(pages).nth(7).locator('.tree-figure')
+  await expect(range.locator('.node.dim')).toHaveCount(2)
+  await expect(range.locator('.node.hi')).toHaveCount(3)
+  await badgesAre(page, [[9, '填空'], [10, '填空']])
+})
+
+test('6.6：七页，从小到大插入排成 7 层的链；旋转后 25 当根', async ({ page }) => {
+  await page.goto('ch06/6-6')
+  await titlesAre(page, ['退化', '平衡', '旋转', '旋转时子树怎么挂', '平衡二叉树的得失', '练习1', '练习2'])
+  await expect(page.locator(pages).nth(0).locator('.tree-figure .node')).toHaveCount(7)
+  await expect(page.locator(pages).nth(3).locator('.tree-figure').last().locator('.node .name').first()).toHaveText('25')
+  await badgesAre(page, [[5, '填空'], [6, '填空']])
+})
+
+test('6.7：五页，完整的表五种存法；两道练习一单选一填空', async ({ page }) => {
+  await page.goto('ch06/6-7')
+  await titlesAre(page, ['每种存法的一条原理', '完整的表', '怎么选', '练习1', '练习2'])
+  const tables = page.locator(pages).nth(1).locator('table')
+  for (const i of [0, 1]) await expect(tables.nth(i).locator('tbody tr')).toHaveCount(5)
+  await badgesAre(page, [[3, '单选'], [4, '填空']])
+})
+
+test('7.1：七页，两种顺序表各一张图', async ({ page }) => {
+  await page.goto('ch07/7-1')
+  await titlesAre(page, ['优先队列的操作', '和队列、有序字典比一比', '例题', '用顺序表来存', '一头快，一头慢', '练习1', '练习2'])
+  await expect(page.locator(pages).nth(3).locator('.array-figure')).toHaveCount(2)
+  await badgesAre(page, [[5, '填空'], [6, '填空']])
+})
+
+test('7.2：九页，插入 4 上浮后、删除最小下沉后的数组对得上', async ({ page }) => {
+  await page.goto('ch07/7-2')
+  await titlesAre(page, ['只要最小的在最上面', '堆', '插入：上浮', '删除最小：下沉', '堆的代码', '堆的得失', '例题', '练习1', '练习2'])
+  await expect(page.locator(pages).nth(2).locator('.array-figure').last().locator('.val')).toHaveText(['2', '4', '3', '5', '6', '9', '7', '8'])
+  await expect(page.locator(pages).nth(3).locator('.array-figure').last().locator('.val')).toHaveText(['3', '4', '7', '5', '6', '9', '8'])
+  await expect(page.locator(pages).nth(6).locator('pre code', { hasText: 'Insert(a + b)' })).toHaveCount(1)
+  await badgesAre(page, [[7, '填空'], [8, '填空']])
+})
+
+test('7.3：九页，双亲树的 parent 数组；Union(0, i) 排成六个结点的链', async ({ page }) => {
+  await page.goto('ch07/7-3')
+  await titlesAre(page, ['能不能联系上', '并查集的操作', '例题', '组号数组', '双亲树', '双亲树的代码', '树会长高', '练习1', '练习2'])
+  await expect(page.locator(pages).nth(4).locator('.array-figure .val')).toHaveText(['1', '3', '3', '3', '4', '5'])
+  await expect(page.locator(pages).nth(6).locator('.tree-figure .node')).toHaveCount(6)
+  await badgesAre(page, [[7, '填空'], [8, '填空']])
 })
