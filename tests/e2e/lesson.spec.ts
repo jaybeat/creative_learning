@@ -438,3 +438,19 @@ test('5.4：九页，列出 8 棵生成树；先修最便宜的修出 3 条边�
   await expect(page.locator(pages).nth(7).locator('.quiz-badge')).toHaveText('填空')
   await expect(page.locator(pages).nth(8).locator('.quiz-badge')).toHaveText('单选')
 })
+
+test('5.5：七页，一步一图排出 2 0 4 1 3 5；例题有代码；有环时排到 2 0 4 1 停下', async ({ page }) => {
+  await page.goto('ch05/5-5')
+  await expect(page.locator(pages)).toHaveCount(7)
+  const titles = ['排课', '先排没有先修课的', 'AOV网和拓扑序列', '例题：输出拓扑序列', '排不出来的时候', '练习1', '练习2']
+  for (const [i, text] of titles.entries()) await expect(page.locator(pages).nth(i).locator('h3.para-title')).toContainText(text)
+  // 先排没有先修课的：最后一拍六个顶点都排过，序列 2 0 4 1 3 5
+  const last = page.locator(pages).nth(1).locator('.side').first().locator('.figure-pair').last()
+  await expect(last.locator('.graph-figure .node.dim')).toHaveCount(6)
+  await expect(last.locator('.array-figure .val')).toHaveText(['2', '0', '4', '1', '3', '5'])
+  await expect(page.locator(pages).nth(3).locator('pre code', { hasText: 'indeg[w]--' })).toHaveCount(1)
+  // 排不出来：剩下 3、5 两个顶点，排过 4 个
+  await expect(page.locator(pages).nth(4).locator('.figure-pair .graph-figure .node.dim')).toHaveCount(4)
+  await expect(page.locator(pages).nth(5).locator('.quiz-badge')).toHaveText('填空')
+  await expect(page.locator(pages).nth(6).locator('.quiz-badge')).toHaveText('单选')
+})
